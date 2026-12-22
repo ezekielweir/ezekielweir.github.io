@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can Lab Measurements Tell Red Wine from White? | Ezekiel Weir</title>
+<meta name="description" content="A logistic regression model told red from white wine with 98.6% accuracy on 1,950 test samples.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="name" href="../index.html">Ezekiel Weir</a>
+  <nav><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../index.html#contact">Contact</a></nav>
+</header>
+<main>
+<article class="project">
+<a class="back" href="../index.html#projects">&larr; All projects</a>
+<h1>Can Lab Measurements Tell Red Wine from White?</h1>
+<ul class="tags"><li>Python</li><li>Logistic regression</li><li>Classification</li></ul>
+<h2>Summary</h2>
+<p><strong>Routine chemical measurements separated red wine from white wine with very high accuracy on samples the model had not seen.</strong></p>
+<ul>
+<li>The full model classified 1,922 of 1,950 test samples correctly (98.56%), with an AUC of 0.993.</li>
+<li>White wines averaged about three times as much total sulfur dioxide as reds (138 vs. 46 mg/dm&sup3;).</li>
+<li>Red wines averaged nearly twice the volatile acidity of whites (0.53 vs. 0.28 g/dm&sup3;).</li>
+</ul>
+<h2>The question</h2>
+<p>Can chemical measurements alone tell whether a wine is red or white, and which measurements matter most?</p>
+<h2>Data</h2>
+<p>The <a href="https://archive.ics.uci.edu/dataset/186/wine+quality">Wine Quality dataset</a> from the UCI Machine Learning Repository covers Portuguese Vinho Verde wines. I combined the red and white files into 6,497 samples (1,599 red and 4,898 white) with 11 chemical measurements and no missing values.</p>
+<h2>Approach</h2>
+<ul>
+<li>Compared average measurements and correlations between the two wine types.</li>
+<li>Fit a logistic regression with all 11 measurements, then a 9-measurement model without fixed acidity and pH, which were not statistically significant.</li>
+<li>Tested both on a 30% hold-out set using confusion matrices, sensitivity, specificity and ROC curves.</li>
+</ul>
+<h2>Findings</h2>
+<h3>1. The two wine types differ clearly</h3>
+<figure><img src="../images/wine-1.png" alt="Average total sulfur dioxide and volatile acidity by wine type" loading="lazy"></figure>
+<p>Holding the other measurements constant, higher volatile acidity, chlorides and sulphates pointed toward red wine. Higher total sulfur dioxide and residual sugar pointed toward white. Each extra gram per liter of residual sugar lowered the odds of a wine being red by 58%.</p>
+<h3>2. Both models classified unseen wines accurately</h3>
+<div class="table-wrap"><table><thead><tr><th>Model</th><th>Accuracy</th><th>Sensitivity (reds found)</th><th>Specificity (whites found)</th><th>AUC</th></tr></thead><tbody>
+<tr><td>All 11 measurements</td><td>98.56%</td><td>96.69%</td><td>99.18%</td><td>0.9929</td></tr>
+<tr><td>9 measurements</td><td>97.54%</td><td>94.00%</td><td>98.70%</td><td>0.9922</td></tr>
+</tbody></table></div>
+<figure><img src="../images/wine-2.png" alt="Test set confusion matrices for both models" loading="lazy"></figure>
+<figure><img src="../images/wine-3.png" alt="Test set ROC curves for both models" loading="lazy"></figure>
+<p>Dropping two measurements cost about one point of accuracy and left AUC almost unchanged.</p>
+<h2>Limitations</h2>
+<ul>
+<li><strong>Duplicate rows.</strong> 1,177 rows (18.1%) are repeats and there are no sample IDs. Identical records can appear in both the training and test sets, which may make the scores look slightly high.</li>
+<li><strong>Two model fits.</strong> The odds ratios come from an unpenalized fit (statsmodels), while the test scores come from scikit-learn's logistic regression, which applies regularization by default.</li>
+<li><strong>One region.</strong> All samples are Vinho Verde wines, so the results may not carry over to other wines.</li>
+</ul>
+<p>Tools: Python (pandas, statsmodels, scikit-learn, matplotlib, seaborn)</p>
+<p class="next"><a href="premier-league.html">Next project &rarr;</a></p>
+</article>
+</main>
+<footer>&copy; 2026 Ezekiel Weir</footer>
+</body>
+</html>

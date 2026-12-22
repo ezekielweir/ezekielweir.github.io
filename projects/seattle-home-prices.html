@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Drives Home Prices in the Seattle Area? | Ezekiel Weir</title>
+<meta name="description" content="A 17-feature regression model cut the typical pricing error (RMSE) by 32% compared with square footage alone.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="name" href="../index.html">Ezekiel Weir</a>
+  <nav><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../index.html#contact">Contact</a></nav>
+</header>
+<main>
+<article class="project">
+<a class="back" href="../index.html#projects">&larr; All projects</a>
+<h1>What Drives Home Prices in the Seattle Area?</h1>
+<ul class="tags"><li>Python</li><li>Regression</li><li>scikit-learn</li></ul>
+<h2>Summary</h2>
+<p><strong>A 17-feature regression model estimates sale prices within about $66,000 on average for homes it has not seen, compared with $93,000 using square footage alone.</strong></p>
+<p>I used 1,565 home sales from eight Seattle-area ZIP codes to find which features are linked to higher sale prices, and to build a model that estimates a fair price for a home. I built and validated the models in Python.</p>
+<p><strong>Key findings</strong></p>
+<ul>
+<li>Living space is the strongest single predictor. On its own, it explains 66% of the variation in sale prices.</li>
+<li>Adding quality, location and convenience features raised accuracy on unseen homes from R&#178; = 0.63 to 0.83 and cut the typical error (RMSE) by 32%.</li>
+<li>Waterfront homes sold for about $235,500 more than comparable non-waterfront homes, the largest single effect in the model.</li>
+<li>Location matters on its own. An otherwise identical home in Renton (98059) is estimated at about $140,000 less than in Kirkland (98033).</li>
+<li>Each extra minute of commute is linked to about $3,000 lower price, or about $30,000 for 10 minutes.</li>
+</ul>
+<h2>The question</h2>
+<p>A homeowner in the Seattle area is getting ready to sell. They want to know two things:</p>
+<ul>
+<li>Which features of a home are linked to the biggest price differences?</li>
+<li>How accurately can a model estimate a fair listing price from those features?</li>
+</ul>
+<p>I started with a simple model that uses only living space, then tested how much accuracy improves when the model also accounts for quality, lot size, location and commute time.</p>
+<h2>Data</h2>
+<p>The data (kc_data-s.csv) was provided by my professor for an applied statistics course. It is based on King County, Washington home sales and includes added variables such as commute time and energy efficiency score.</p>
+<div class="table-wrap"><table><thead><tr><th>Detail</th><th>Value</th></tr></thead><tbody>
+<tr><td>Sales</td><td>1,565, no missing values</td></tr>
+<tr><td>Price range</td><td>$359,000 to $1,898,000 (average $795,369)</td></tr>
+<tr><td>Location</td><td>8 ZIP codes in Kirkland, Redmond, Renton and north Seattle</td></tr>
+<tr><td>Home features</td><td>Bedrooms, bathrooms, living space, lot size, waterfront, condition, grade, year built, garage spaces</td></tr>
+<tr><td>Location and cost features</td><td>ZIP code, commute minutes, transit distance, energy efficiency score, annual energy cost</td></tr>
+</tbody></table></div>
+<p>I dropped the ID and date columns and converted ZIP code into indicator (dummy) variables, with Kirkland&#39;s 98033 as the baseline neighborhood.</p>
+<h2>Approach</h2>
+<ul>
+<li><strong>Explored the data.</strong> I checked for missing values and used a correlation heatmap to pick predictors. Living space had the strongest link to price (r = 0.81), followed by bathrooms (0.74), bedrooms (0.66) and grade (0.62).</li>
+<li><strong>Built a simple model</strong> using only living space.</li>
+<li><strong>Built a multiple regression model</strong> with 13 home and location features plus 7 ZIP code indicators.</li>
+<li><strong>Validated and revised it.</strong> I checked the standard regression assumptions and removed three predictors that added no information.</li>
+<li><strong>Tested both models on unseen homes</strong> using a 70/30 train/test split, comparing R&#178;, mean absolute error (MAE) and root mean squared error (RMSE).</li>
+</ul>
+<p><strong>Validation checklist</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Check</th><th>Result</th><th>Action</th></tr></thead><tbody>
+<tr><td>Multicollinearity (VIF)</td><td>Living space (17.95) and annual energy cost (11.44) were above the cutoff of 10</td><td>Dropped annual energy cost; living space VIF fell to 7.98</td></tr>
+<tr><td>Predictor significance</td><td>Year built (p = 0.216) and transit distance (p = 0.847) were not significant</td><td>Dropped both; R&#178; held at 0.838</td></tr>
+<tr><td>Linearity and constant variance</td><td>Residuals scattered evenly around zero, slightly wider above $1.2M</td><td>Acceptable for housing data</td></tr>
+<tr><td>Normality of residuals</td><td>Q-Q plot followed the reference line except a few high-priced homes</td><td>Acceptable for 1,565 sales</td></tr>
+</tbody></table></div>
+<h2>Findings</h2>
+<h3>1. More features cut the pricing error by a third</h3>
+<figure><img src="../images/seattle-home-prices-1.png" alt="Chart: More features cut the pricing error by a third" loading="lazy"></figure>
+<p>On 470 homes the models had not seen, the revised multiple regression clearly beat the living-space-only model:</p>
+<div class="table-wrap"><table><thead><tr><th>Model</th><th>Test R&#178;</th><th>Typical error (MAE)</th><th>RMSE</th></tr></thead><tbody>
+<tr><td>Living space only</td><td>0.63</td><td>$93,229</td><td>$124,206</td></tr>
+<tr><td>Revised multiple regression (17 features)</td><td>0.83</td><td>$66,048</td><td>$84,818</td></tr>
+</tbody></table></div>
+<p>The value of living space also dropped from $210 to $160 per square foot once other features were included. The simple model had been crediting square footage with value that really came from extra rooms and higher construction grades.</p>
+<h3>2. Waterfront and construction quality carry the largest premiums</h3>
+<figure><img src="../images/seattle-home-prices-2.png" alt="Chart: Waterfront and construction quality carry the largest premiums" loading="lazy"></figure>
+<p>Holding every other feature constant, the model links these changes to a home&#39;s price:</p>
+<ul>
+<li><strong>Waterfront:</strong> about $235,500 higher</li>
+<li><strong>500 more square feet of living space:</strong> about $79,800 higher</li>
+<li><strong>One grade higher in construction quality:</strong> about $38,800 higher</li>
+<li><strong>One point better condition:</strong> about $19,650 higher</li>
+<li><strong>One more garage space:</strong> about $17,500 higher</li>
+<li><strong>One more bathroom:</strong> about $13,700 higher</li>
+<li><strong>10 more minutes of commute:</strong> about $30,000 lower</li>
+</ul>
+<h3>3. Neighborhood matters even for identical homes</h3>
+<figure><img src="../images/seattle-home-prices-3.png" alt="Chart: Neighborhood matters even for identical homes" loading="lazy"></figure>
+<p>Every other ZIP code in the data was estimated lower than Kirkland&#39;s 98033 for an otherwise identical home. The gap ranged from about $19,000 in Redmond (98052) to about $140,000 in Renton (98059). This is location value the home&#39;s features alone do not capture.</p>
+<h3>4. Example: estimating one home&#39;s price</h3>
+<p>For a 3-bedroom, 2-bathroom, 1,480 sq ft home in Kirkland (98033) with a 28-minute commute, the model estimated <strong>$700,600</strong>. The home actually sold for <strong>$635,500</strong>, so the model was about 10% high. That miss of $65,100 is close to the model&#39;s typical error of $66,000.</p>
+<h2>Limitations</h2>
+<ul>
+<li><strong>Associations, not causes.</strong> The estimates describe how prices differ between homes. Adding a garage will not necessarily raise a home&#39;s price by $17,500.</li>
+<li><strong>Repeat sales.</strong> Some homes sold more than once, so the same property can appear in both the training and test sets. That may make test accuracy look slightly better than it is.</li>
+<li><strong>No time trend.</strong> The sales span several years, and the model does not account for market shifts or interest rates.</li>
+<li><strong>Limited price range.</strong> The data covers $359,000 to $1.9 million in eight ZIP codes. The model should not be used for homes outside that range or area.</li>
+<li><strong>Course dataset.</strong> Some variables, such as commute time and energy score, were added for the course, so the exact effects may not match real market data.</li>
+</ul>
+<h2>Next steps</h2>
+<ul>
+<li><strong>Split by property ID</strong> so the same home never appears in both the training and test sets.</li>
+<li><strong>Add sale year and month</strong> to capture market trends over time.</li>
+<li><strong>Model the log of price</strong> to handle the wider errors for homes above $1.2 million.</li>
+<li><strong>Use cross-validation</strong> for a more stable estimate of accuracy than a single split.</li>
+</ul>
+<h2>Links and tools</h2>
+<p><strong>Tools:</strong> Python (pandas, statsmodels, scikit-learn, scipy, matplotlib, seaborn)</p>
+
+<p class="next"><a href="song-popularity.html">Next project &rarr;</a></p>
+</article>
+</main>
+<footer>&copy; 2026 Ezekiel Weir</footer>
+</body>
+</html>

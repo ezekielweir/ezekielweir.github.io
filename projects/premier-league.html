@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do Premier League Teams Finish Worse on the Road? | Ezekiel Weir</title>
+<meta name="description" content="Teams scored fewer goals away from home because they created fewer chances, not because they finished worse.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="name" href="../index.html">Ezekiel Weir</a>
+  <nav><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../index.html#contact">Contact</a></nav>
+</header>
+<main>
+<article class="project">
+<a class="back" href="../index.html#projects">&larr; All projects</a>
+<h1>Do Premier League Teams Finish Worse on the Road?</h1>
+<ul class="tags"><li>Python</li><li>pandas</li><li>Tableau</li></ul>
+<h2>Summary</h2>
+<p><strong>Teams scored fewer goals away from home because they created fewer chances, not because their finishing got worse.</strong></p>
+<p>I compared every Premier League team&#39;s actual goals (GF) with their expected goals (xG) across all 380 matches of the 2023/24 season, split by home and away. I did the analysis in Python and built an interactive Tableau story to present it.</p>
+<p><strong>Key findings</strong></p>
+<ul>
+<li>Away goals fell from 1.80 to 1.48 per match, but finishing improved on the road: teams scored +0.13 goals above xG away vs. +0.05 at home.</li>
+<li>13 of 20 clubs beat their xG over the season. Manchester City (+15.4) and Arsenal (+14.7) led, and Everton (−13.5) was nearly 4 times worse than the next-lowest club.</li>
+<li>Home finishing did not predict away finishing. Liverpool (−0.31 home, +0.21 away) and Tottenham (−0.06 home, +0.38 away) flipped from below xG to above it on the road.</li>
+<li>Season totals hide very different paths. Everton was below xG from matchweek 1, while Arsenal gained most of its edge after matchweek 20.</li>
+</ul>
+<h2>The question</h2>
+<p>A club analyst wants to know two things: does finishing quality hold up away from home, and which teams&#39; results were driven by finishing rather than by creating chances?</p>
+<p>Expected goals (xG) estimates how many goals a team should score based on the quality of its shots. Comparing actual goals with xG separates two skills: creating chances and converting them. I call the gap <strong>Finishing Difference</strong> (GF − xG). A positive value means a team scored more than its chances predicted.</p>
+<p><strong>My hypotheses going in</strong></p>
+<ul>
+<li>Finishing efficiency drops on the road. As a soccer player, I expected travel inconveniences, away crowd pressure, and unfamiliar settings to hurt finishing away from home.</li>
+<li>More teams overperform their xG than underperform it.</li>
+</ul>
+<p>The data supported the second hypothesis and <strong>rejected the first</strong>.</p>
+<h2>Data</h2>
+<p>The data is the <a href="https://www.kaggle.com/datasets/mertbayraktar/english-premier-league-matches-20232024-season/data">English Premier League Matches 2023/2024 Season</a> dataset from Kaggle.</p>
+<div class="table-wrap"><table><thead><tr><th>Detail</th><th>Value</th></tr></thead><tbody>
+<tr><td>Season</td><td>2023/24, 38 matchweeks</td></tr>
+<tr><td>Matches</td><td>380</td></tr>
+<tr><td>Rows</td><td>760: one row per team per match</td></tr>
+<tr><td>Columns</td><td>26, including date, venue, result, GF, GA, xG, possession and shots</td></tr>
+<tr><td>Key fields used</td><td>Team, Venue (Home/Away), Round, GF, xG</td></tr>
+</tbody></table></div>
+<p>Each match appears twice, once from each team&#39;s side, so every team has 19 home rows and 19 away rows.</p>
+<h2>Approach</h2>
+<p><strong>Python (pandas, matplotlib, seaborn)</strong></p>
+<ul>
+<li>Loaded the match data and checked its structure, data types and missing values.</li>
+<li>Dropped unnecessary variables for this analysis (e.g., &#39;Unnamed: 0&#39;, &#39;Day&#39;, &#39;Captain&#39;, &#39;Formation&#39;, &#39;Referee&#39;, &#39;Match Report&#39;, and &#39;Notes&#39;)</li>
+<li>Calculated Finishing Difference (GF − xG) for every team-match row.</li>
+<li>Compared league-wide average GF and xG for home and away matches.</li>
+<li>Totaled Finishing Difference by team for the season, then averaged it by team and venue.</li>
+<li>Built a running total of Finishing Difference by matchweek to track how each team&#39;s finishing changed over the season.</li>
+</ul>
+<p><strong>Tableau</strong></p>
+<p>I rebuilt the main views in Tableau and connected them into a seven-step story. It starts with the league-wide baseline, then moves to team rankings, home vs. away splits, match-by-match consistency and season trends. Each step has a short caption stating its finding.</p>
+<h2>Findings</h2>
+<h3>1. Away teams create fewer chances, but finish just as well</h3>
+<figure><img src="../images/premier-league-1.png" alt="Chart: Away teams create fewer chances, but finish just as well" loading="lazy"></figure>
+<p>Teams averaged 1.80 goals per match at home and 1.48 away. Expected goals fell by a similar amount, from 1.75 to 1.35. The gap between goals and xG was actually wider away (+0.13 per match) than at home (+0.05). Teams also took about 1,200 fewer shots in away matches. Away teams score less because they generate fewer chances, not because they convert them worse.</p>
+<h3>2. Manchester City and Arsenal finished best; Everton was an extreme outlier</h3>
+<figure><img src="../images/premier-league-2.png" alt="Chart: Manchester City and Arsenal finished best; Everton was an extreme outlier" loading="lazy"></figure>
+<p>13 of 20 clubs scored more than their xG over the season. Manchester City (+15.4), Arsenal (+14.7) and Aston Villa (+12.5) led the league. Burnley and Manchester United (+0.4 each) scored almost exactly what their chances predicted. Everton (−13.5) underperformed by nearly 4 times as much as Sheffield United (−3.6), the next-lowest club.</p>
+<h3>3. Home finishing did not predict away finishing</h3>
+<figure><img src="../images/premier-league-3.png" alt="Chart: Home finishing did not predict away finishing" loading="lazy"></figure>
+<p>The heatmap explains why the league-wide away number held up. Only 8 of 20 clubs finished worse away than at home, and the median team improved by +2.7 goals on the road.</p>
+<ul>
+<li><strong>Better at home:</strong> Crystal Palace (+0.51 home, −0.07 away) had the largest drop on the road. Manchester City and Aston Villa also finished noticeably better at home.</li>
+<li><strong>Better away:</strong> Arsenal (+0.23 home, +0.54 away), Tottenham (−0.06 home, +0.38 away) and Liverpool (−0.31 home, +0.21 away) all finished better on the road.</li>
+<li><strong>Poor in both:</strong> Everton was below xG at home (−0.52) and away (−0.19), with its worst finishing in front of its own fans.</li>
+</ul>
+<h3>4. Season totals hide very different paths</h3>
+<figure><img src="../images/premier-league-4.png" alt="Chart: Season totals hide very different paths" loading="lazy"></figure>
+<p>Tracking the running total by matchweek shows how each team reached its final number:</p>
+<ul>
+<li><strong>Everton</strong> was below xG from matchweek 1 and kept falling, so its underperformance was a season-long problem, not a few bad games.</li>
+<li><strong>Arsenal</strong> stayed near zero until matchweek 20, then climbed to about +16 by matchweek 35.</li>
+<li><strong>Manchester City</strong> built an early lead, dipped between matchweeks 23 and 30, then rose again to finish just ahead of Arsenal.</li>
+<li><strong>Liverpool</strong> hovered just above zero for 30 weeks, then slipped to −1.8. They still finished 3rd, which points to strengths other than finishing, such as defense.</li>
+</ul>
+<h2>Limitations</h2>
+<ul>
+<li><strong>Finishing Difference mixes skill with luck.</strong> One season is not enough to tell a great finisher from a lucky one.</li>
+<li><strong>Small samples.</strong> Each club has only 19 home and 19 away matches, so a few unusual games can move a team&#39;s average a lot.</li>
+<li><strong>Volume effect.</strong> Teams that shoot more have more room to land far above or below xG, which widens the gap for high-volume teams.</li>
+<li><strong>What GF counts.</strong> Goals for include own goals and penalties, which xG does not measure the same way as open-play shots.</li>
+</ul>
+<h2>Next steps</h2>
+<ul>
+<li><strong>Add more seasons</strong> to test whether finishing is a repeatable skill. Do Manchester City and Everton land in the same places again?</li>
+<li><strong>Remove own goals and use non-penalty xG</strong> to isolate open-play finishing.</li>
+<li><strong>Test whether the home/away gap is statistically significant</strong> with a paired t-test on each team&#39;s home and away Finishing Difference.</li>
+<li><strong>Measure finishing per shot</strong> so high-volume and low-volume teams can be compared fairly.</li>
+</ul>
+<h2>Links and tools</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Link</th></tr></thead><tbody>
+<tr><td>Dataset</td><td><a href="https://www.kaggle.com/datasets/mertbayraktar/english-premier-league-matches-20232024-season/data">Kaggle: EPL Matches 2023/24</a></td></tr>
+</tbody></table></div>
+<p><strong>Tools:</strong> Python (pandas, matplotlib, seaborn), Tableau</p>
+
+<p class="next"><a href="seattle-home-prices.html">Next project &rarr;</a></p>
+</article>
+</main>
+<footer>&copy; 2026 Ezekiel Weir</footer>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Makes a Song a Hit, and What Makes It Last? | Ezekiel Weir</title>
+<meta name="description" content="Distribution predicts whether a song becomes a hit far better than its sound does. Neither predicts whether it lasts.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="name" href="../index.html">Ezekiel Weir</a>
+  <nav><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../index.html#contact">Contact</a></nav>
+</header>
+<main>
+<article class="project">
+<a class="back" href="../index.html#projects">&larr; All projects</a>
+<h1>What Makes a Song a Hit, and What Makes It Last?</h1>
+<ul class="tags"><li>Python</li><li>Logistic regression</li><li>Team project</li></ul>
+<h2>Summary</h2>
+<p><strong>How a song is distributed predicts whether it becomes a hit far better than how it sounds, but neither one predicts whether a song lasts.</strong></p>
+<p>We analyzed 45,000 tracks to compare song qualities (energy, danceability, tempo) with distribution factors (label, marketing, playlists, TikTok) as predictors of two kinds of success: becoming a hit and staying popular over time. We used hypothesis tests and logistic regression in Python.</p>
+<p><strong>Key findings</strong></p>
+<ul>
+<li>Distribution drives hits. An editorial playlist placement multiplied a track&#39;s odds of becoming a hit by 5.5, and a major label by 2.1 compared with an independent release.</li>
+<li>Song qualities barely matter. Only energy and instrumentalness were significant, and a one-standard-deviation change moved the odds of a hit by less than 10%.</li>
+<li>The hit model ranked tracks well on unseen data (AUC = 0.851), but no version of the longevity model predicted well (best AUC = 0.627, where 0.5 is random guessing).</li>
+<li>Only 33% of hits were also long-lasting &quot;slow burners.&quot; Popularity and staying power follow different patterns, and most of what makes a song last was not in the data.</li>
+</ul>
+<h2>Team and contributions</h2>
+<p>This was a two-person project for MATH 2050 (Applied Statistics with Programming), completed with Ender Young.</p>
+<div class="table-wrap"><table><thead><tr><th>Part of the project</th><th>Who</th></tr></thead><tbody>
+<tr><td>Introduction, research questions and hypothesis</td><td>Me</td></tr>
+<tr><td>Data preparation, exploratory analysis, confidence intervals and hypothesis tests</td><td>Me</td></tr>
+<tr><td>Predictive modeling (logistic regression, model comparison, SMOTE)</td><td>Ender Young</td></tr>
+<tr><td>Discussion and limitations</td><td>Mostly Ender Young</td></tr>
+<tr><td>Conclusions</td><td>Both, with my contributions</td></tr>
+<tr><td>Abstract</td><td>Both</td></tr>
+</tbody></table></div>
+<h2>The question</h2>
+<p>Streaming success is extremely concentrated: according to <a href="https://luminatedata.com/blog/2023-music-investment-environment/">Luminate</a>, the top 1% of artists get nearly 90% of all streams. An independent artist or label deciding where to spend time and money needs to know what actually drives success.</p>
+<p>We split success into two outcomes:</p>
+<ul>
+<li><strong>Hit:</strong> a track in the top 10% of three-year streams.</li>
+<li><strong>Slow burner:</strong> a track that keeps performing near its peak for a long time, with a streaming half-life of 150 days or more.</li>
+</ul>
+<p><strong>Research questions</strong></p>
+<ul>
+<li>Do song qualities or distribution factors better predict whether a track becomes a hit?</li>
+<li>Do the same factors explain whether a track has long-term staying power?</li>
+<li>How accurately can a classification model identify hits and slow burners?</li>
+</ul>
+<p><strong>Hypothesis:</strong> distribution and promotion (marketing budget, label support, TikTok virality) have a larger effect on both popularity and longevity than the qualities of the song itself.</p>
+<h2>Data</h2>
+<p>The data is the Song Longevity dataset (song_longevity.csv), shared on Kaggle by Sergio Nefedov. It has since been removed from Kaggle.</p>
+<div class="table-wrap"><table><thead><tr><th>Detail</th><th>Value</th></tr></thead><tbody>
+<tr><td>Tracks</td><td>45,000</td></tr>
+<tr><td>Variables</td><td>21, no missing values</td></tr>
+<tr><td>Song qualities</td><td>Energy, valence, danceability, acousticness, instrumentalness, tempo, song length, genre</td></tr>
+<tr><td>Distribution and artist factors</td><td>Marketing budget, first-month playlist adds, editorial playlist (yes/no), TikTok virality, featured artist (yes/no), artist&#39;s prior monthly listeners, label tier</td></tr>
+<tr><td>Outcomes</td><td>3-year streams, half-life in days, hit (yes/no), slow burner (yes/no)</td></tr>
+</tbody></table></div>
+<p>10% of tracks are hits (4,500) and about 10% are slow burners (4,459). Only 1,488 tracks are both.</p>
+<h2>Approach</h2>
+<p><strong>Exploration and hypothesis testing (my sections)</strong></p>
+<ul>
+<li>Checked the data for missing values and grouped variables into song qualities, distribution factors and outcomes.</li>
+<li>Plotted distributions. Song qualities were roughly bell-shaped, while marketing budget, streams and half-life were heavily right-skewed.</li>
+<li>Compared hit and slow-burner rates across label tiers, with 95% confidence intervals.</li>
+<li>Ran Welch&#39;s t-tests comparing hits with non-hits, and slow burners with non-slow burners, on TikTok virality, marketing budget, energy and danceability.</li>
+<li>Ran chi-square tests of label tier against each outcome.</li>
+</ul>
+<p><strong>Predictive modeling (Ender&#39;s sections)</strong></p>
+<ul>
+<li>Built multiple logistic regression models for each outcome with 22 predictor terms, using a log transform for prior listeners and dummy variables for genre and label tier.</li>
+<li>Evaluated each model on a stratified 80/20 train/test split, using AUC and confusion matrices instead of accuracy alone, since only 10% of tracks are positive.</li>
+<li>Fit three versions: all variables, significant variables only, and a slow-burner model trained on SMOTE-balanced data.</li>
+</ul>
+<h2>Findings</h2>
+<h3>1. Label backing raises the hit rate, but not staying power</h3>
+<figure><img src="../images/song-popularity-1.png" alt="Chart: Label backing raises the hit rate, but not staying power" loading="lazy"></figure>
+<p>Hit rates rose from about 5% for independent releases to about 9% for indie labels and 17% for major labels, with no overlap between the confidence intervals. Slow-burner rates stayed between about 9% and 11% across all three tiers. Both chi-square tests were significant, but the test statistic for hits (1,223) was more than 22 times larger than for slow burners (54).</p>
+<h3>2. Distribution factors outweigh song qualities</h3>
+<figure><img src="../images/song-popularity-2.png" alt="Chart: Distribution factors outweigh song qualities" loading="lazy"></figure>
+<p>Hits had nearly double the average TikTok virality of non-hits (3.10 vs. 1.64) and a higher marketing budget (2.06 vs. 1.53). Energy differed only slightly (6.10 vs. 5.97), and the danceability difference was not significant. With every variable in one model, the gap was clear:</p>
+<ul>
+<li><strong>Editorial playlist placement</strong> multiplied the odds of a hit by 5.5, the largest effect in the model.</li>
+<li><strong>A one-standard-deviation increase</strong> multiplied the odds of a hit by 2.23 for TikTok virality, 1.65 for prior listeners, 1.64 for first-month playlist adds and 1.45 for marketing budget.</li>
+<li><strong>Song qualities</strong> had small effects: 1.09 for energy and 0.92 for instrumentalness. Valence, danceability, tempo, length and genre were not significant.</li>
+</ul>
+<h3>3. Hits can be predicted; slow burners cannot</h3>
+<figure><img src="../images/song-popularity-3.png" alt="Chart: Hits can be predicted; slow burners cannot" loading="lazy"></figure>
+<p>The reduced hit model explained far more than the slow-burner model (pseudo R&#178; = 0.261 vs. 0.032). On the test set, the hit model reached an AUC of 0.851. At a 0.5 cutoff it caught 21.6% of hits, and 66% of the tracks it flagged were real hits. The slow-burner model reached an AUC of only 0.627 and correctly identified none of the 892 slow burners in the test set.</p>
+<h3>4. Rebalancing the data did not fix the longevity model</h3>
+<figure><img src="../images/song-popularity-4.png" alt="Chart: Rebalancing the data did not fix the longevity model" loading="lazy"></figure>
+<p>Training the slow-burner model on SMOTE-balanced data raised recall to 51.7%, but only by flagging 3,787 of 9,000 tracks. Just 12.2% of those were real slow burners, and AUC fell to 0.574. SMOTE also distorted the yes/no variables: the editorial playlist effect flipped from 1.95 to 0.82, because interpolated values were rounded down to 0. Standard SMOTE is not built for data that mixes continuous and binary variables.</p>
+<h2>Limitations</h2>
+<ul>
+<li><strong>Associations, not causes.</strong> This is observational data, and some effects may run backward: a track that is already taking off is more likely to land an editorial playlist or go viral.</li>
+<li><strong>The data may be simulated.</strong> Its audio features are almost perfectly bell-shaped and nearly uncorrelated, which is unusual for real Spotify data. The results may describe this dataset more than the real music industry.</li>
+<li><strong>Large sample, small effects.</strong> With 45,000 tracks, even tiny effects like energy come out statistically significant without being practically important.</li>
+<li><strong>Modeling choices.</strong> We used one train/test split, an untuned 0.5 cutoff, no interaction terms, and fixed cutoffs (top 10%, 150 days) to define the outcomes.</li>
+</ul>
+<h2>Next steps</h2>
+<ul>
+<li><strong>Model the outcomes as continuous values</strong> (log of 3-year streams, half-life in days) instead of yes/no cutoffs.</li>
+<li><strong>Choose the cutoff from a precision-recall curve</strong>, and replace standard SMOTE with class weights or SMOTENC, which handles mixed data types.</li>
+<li><strong>Build a pre-release-only hit model</strong> without first-month playlist adds, to see how much predictive power remains before a song is out.</li>
+<li><strong>Try tree-based models</strong> such as random forests or gradient boosting to capture interactions, like marketing mattering more for major labels.</li>
+<li><strong>Repeat the analysis on real streaming data</strong> to check whether the patterns hold outside this dataset.</li>
+</ul>
+<h2>Links and tools</h2>
+<p><a href="../files/song-popularity-report.pdf">Full project report (PDF)</a></p>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Link</th></tr></thead><tbody>
+<tr><td>Dataset</td><td>song_longevity.csv (removed from Kaggle)</td></tr>
+</tbody></table></div>
+<p><strong>Tools:</strong> Python (pandas, statsmodels, scikit-learn, imbalanced-learn, matplotlib, seaborn)</p>
+
+<p class="next"><a href="smoking-paradox.html">Next project &rarr;</a></p>
+</article>
+</main>
+<footer>&copy; 2026 Ezekiel Weir</footer>
+</body>
+</html>

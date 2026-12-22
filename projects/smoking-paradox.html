@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why the Data Said Smoking Improves Kids&#39; Lung Function | Ezekiel Weir</title>
+<meta name="description" content="Children who smoked seemed to have better lungs, until age and height were accounted for.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="name" href="../index.html">Ezekiel Weir</a>
+  <nav><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../index.html#contact">Contact</a></nav>
+</header>
+<main>
+<article class="project">
+<a class="back" href="../index.html#projects">&larr; All projects</a>
+<h1>Why the Data Said Smoking Improves Kids&#39; Lung Function</h1>
+<ul class="tags"><li>Python</li><li>Hypothesis testing</li><li>Simpson's paradox</li></ul>
+<h2>Summary</h2>
+<p><strong>Children who smoked appeared to have better lung function than non-smokers, but only because they were older and taller. Once age and height were accounted for, smoking was linked to worse lung function.</strong></p>
+<p>This is a classic example of Simpson&#39;s paradox: a trend in combined data that reverses when you look at the right subgroups. I found it while analyzing lung function data for 654 children in Python.</p>
+<p><strong>Key findings</strong></p>
+<ul>
+<li>Comparing all smokers with all non-smokers, smokers had 0.71 liters higher average lung capacity (FEV).</li>
+<li>Smokers were on average 4 years older and 5.3 inches taller, and height alone is very strongly linked to FEV (r = 0.87).</li>
+<li>64 of the 65 smokers were aged 10 or older, so the raw comparison was really comparing teenagers with young children.</li>
+<li>Comparing children of the same age group and sex, the smoking &quot;advantage&quot; shrank or reversed. Boys aged 15 to 19 who smoked had 0.55 liters lower FEV than non-smokers.</li>
+</ul>
+<h2>The question</h2>
+<p>Does smoking affect lung function in children and teenagers?</p>
+<p>Lung function is measured as <strong>FEV</strong> (forced expiratory volume): how many liters of air a person can blow out in one second. Higher is better. The question sounds simple, but answering it requires separating the effect of smoking from the effects of growing up, since older and taller children naturally have larger lungs.</p>
+<h2>Data</h2>
+<p>The data was provided for my applied statistics course and comes from the 1980 Childhood Respiratory Disease study of children in East Boston.</p>
+<div class="table-wrap"><table><thead><tr><th>Detail</th><th>Value</th></tr></thead><tbody>
+<tr><td>Children</td><td>654, aged 3 to 19, no missing values</td></tr>
+<tr><td>Variables</td><td>Age, height (inches), sex, smoking status, FEV (liters)</td></tr>
+<tr><td>Sex</td><td>51% boys, 49% girls</td></tr>
+<tr><td>Smokers</td><td>65 (10%)</td></tr>
+<tr><td>Age groups</td><td>3–4: 11 children; 5–9: 298; 10–14: 296; 15–19: 49</td></tr>
+</tbody></table></div>
+<p>Nearly all smokers were older: none were aged 3 to 4, and only one was aged 5 to 9.</p>
+<h2>Approach</h2>
+<ul>
+<li><strong>Explored the data</strong> and grouped children into four age brackets: 3–4, 5–9, 10–14 and 15–19.</li>
+<li><strong>Compared all smokers with all non-smokers</strong> using a Welch&#39;s t-test with a 95% confidence interval.</li>
+<li><strong>Looked for hidden factors</strong> by comparing the age and height of smokers and non-smokers, and measuring how strongly height relates to FEV.</li>
+<li><strong>Compared like with like</strong> by testing smokers against non-smokers within the same age group and sex.</li>
+<li><strong>Adjusted for height and age</strong> by comparing each child&#39;s actual FEV with the FEV expected for their height and age. I fit a regression of FEV on height and age to get each child&#39;s expected FEV.</li>
+</ul>
+<h2>Findings</h2>
+<h3>1. At first glance, smokers have better lung function</h3>
+<p>Across all 654 children, smokers had an average FEV 0.71 liters higher than non-smokers (95% CI: 0.51 to 0.91 L, p &lt; 0.001). Taken at face value, this would suggest smoking helps children&#39;s lungs, which contradicts decades of medical research.</p>
+<h3>2. Age and height explain the gap</h3>
+<figure><img src="../images/smoking-paradox-1.png" alt="Chart: Age and height explain the gap" loading="lazy"></figure>
+<figure><img src="../images/smoking-paradox-2.png" alt="Chart: Age and height explain the gap" loading="lazy"></figure>
+<p>Smokers were not a typical group of children. They were on average 4 years older and 5.3 inches taller than non-smokers. Height has a very strong link to FEV (r = 0.87), because taller children have larger chests and lungs. The raw comparison was mostly measuring the difference between teenagers and young children.</p>
+<h3>3. Comparing like with like reverses the result</h3>
+<figure><img src="../images/smoking-paradox-3.png" alt="Chart: Comparing like with like reverses the result" loading="lazy"></figure>
+<p>Within the same age group and sex, the smoking &quot;advantage&quot; shrank or flipped:</p>
+<div class="table-wrap"><table><thead><tr><th>Group</th><th>Smokers − non-smokers</th><th>95% CI</th><th>p-value</th></tr></thead><tbody>
+<tr><td>Boys 10–14</td><td>+0.43 L</td><td>−0.16 to 1.02 L</td><td>0.144</td></tr>
+<tr><td>Girls 10–14</td><td>+0.19 L</td><td>0.01 to 0.36 L</td><td>0.041</td></tr>
+<tr><td>Boys 15–19</td><td>−0.55 L</td><td>−1.03 to −0.08 L</td><td>0.023</td></tr>
+<tr><td>Girls 15–19</td><td>−0.28 L</td><td>−0.62 to 0.07 L</td><td>0.113</td></tr>
+</tbody></table></div>
+<p>The gap is much smaller than the 0.71 L in the combined data, and among the oldest boys it reverses: smokers had significantly lower FEV. When each child&#39;s FEV is compared with the level expected for their height and age, smokers fall slightly below expected while non-smokers center on it.</p>
+<h2>Limitations and next steps</h2>
+<p><strong>Limitations</strong></p>
+<ul>
+<li><strong>Small groups.</strong> Only 49 children were aged 15 to 19, including 27 boys (11 smokers), so the estimates for the oldest group are uncertain.</li>
+<li><strong>One point in time.</strong> This was an observational snapshot, not an experiment, so it cannot prove that smoking causes lower FEV.</li>
+<li><strong>Missing details.</strong> The data does not record how long or how much each child smoked, or exposure to secondhand smoke.</li>
+</ul>
+<p><strong>Next steps</strong></p>
+<ul>
+<li>Fit one multiple regression of FEV on height, age, sex and smoking status, to get a single adjusted smoking effect with a confidence interval instead of four subgroup comparisons.</li>
+<li>Compare the raw and adjusted smoking effects side by side in one chart to show the reversal at a glance.</li>
+</ul>
+<h2>Links and tools</h2>
+<p><strong>Tools:</strong> Python (pandas, scipy, statsmodels, matplotlib, seaborn)</p>
+
+<p class="next"><a href="wine-classification.html">Next project &rarr;</a></p>
+</article>
+</main>
+<footer>&copy; 2026 Ezekiel Weir</footer>
+</body>
+</html>
